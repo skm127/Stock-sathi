@@ -452,6 +452,9 @@ class LoginRequest(BaseModel):
     shop_name: str = ""
     state: str = ""
     warehouse_phone: str = ""
+    owner_whatsapp_phone: Optional[str] = None
+    whatsapp_opt_in: Optional[bool] = None
+    bot_language: Optional[Literal["en", "hi", "or"]] = None
     password: str = ""
     verify_existing: bool = False
 
@@ -464,6 +467,9 @@ class LoginResponse(BaseModel):
     shop_name: str = "StockSaathi Kirana Store"
     state: str = "Odisha"
     warehouse_phone: str = ""
+    owner_whatsapp_phone: str = ""
+    whatsapp_opt_in: bool = False
+    bot_language: str = "en"
     has_password: bool = False
     is_configured: bool = False
     supported_states: List[str] = []
@@ -474,6 +480,9 @@ class ShopProfileResponse(BaseModel):
     shop_name: str
     state: str
     warehouse_phone: str
+    owner_whatsapp_phone: str = ""
+    whatsapp_opt_in: bool = False
+    bot_language: str = "en"
     active_role: str
     has_password: bool
     is_configured: bool
@@ -649,6 +658,69 @@ class SyncStatusResponse(BaseModel):
     expiry_alert_count: int = 0
     next_festival_name: Optional[str] = None
     next_festival_order_by: Optional[str] = None
+
+
+class WhatsAppSendRequest(BaseModel):
+    dispatch_id: Optional[int] = None
+    budget_cap: Optional[float] = None
+
+
+class WhatsAppSandboxInboundRequest(BaseModel):
+    sender_phone: str
+    text_body: str = ""
+    button_id: Optional[str] = None
+    peer_hint: Optional[Literal["owner", "supplier"]] = None
+
+
+class WhatsAppMessageSchema(BaseModel):
+    id: int
+    dataset_id: Optional[int] = None
+    dispatch_id: Optional[int] = None
+    direction: str
+    peer_role: str
+    phone: str
+    wa_message_id: Optional[str] = None
+    message_type: str
+    body_text: str
+    delivery_status: str
+    created_at: str
+
+
+class WhatsAppDispatchRecordSchema(BaseModel):
+    id: int
+    dataset_id: int
+    shop_name: str
+    owner_name: str
+    state: str
+    warehouse_phone: str
+    message_text: str
+    total_boxes: int
+    total_cost: float
+    status: str
+    bot_status: str = "draft"
+    wa_message_id: Optional[str] = None
+    supplier_eta_date: Optional[str] = None
+    approval_channel: str = "web_ui"
+    supplier_notes: str = ""
+    sent_at: Optional[str] = None
+    supplier_confirmed_at: Optional[str] = None
+    delivered_at: Optional[str] = None
+    created_at: str
+    approved_at: str
+    items: List[WarehouseDispatchItemSchema] = []
+
+
+class WhatsAppBotStatusResponse(BaseModel):
+    provider: str
+    meta_configured: bool
+    owner_whatsapp_phone: str
+    warehouse_phone: str
+    whatsapp_opt_in: bool
+    bot_language: str
+    auto_sent: bool = False
+    dispatches: List[WhatsAppDispatchRecordSchema]
+    messages: List[WhatsAppMessageSchema]
+
 
 
 

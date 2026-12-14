@@ -331,7 +331,7 @@ def compute_sales_summary(
 
 
 def get_shop_profile(conn: sqlite3.Connection) -> Dict[str, Any]:
-    """Return active shop owner profile (name, shop name, state, warehouse contact) or defaults."""
+    """Return active shop owner profile (name, shop name, state, warehouse & WhatsApp contacts)."""
     row = conn.execute("SELECT * FROM shop_profiles WHERE id = 1").fetchone()
     if not row:
         return {
@@ -339,18 +339,25 @@ def get_shop_profile(conn: sqlite3.Connection) -> Dict[str, Any]:
             "shop_name": "StockSaathi Kirana Store",
             "state": "Odisha",
             "warehouse_phone": "",
+            "owner_whatsapp_phone": "",
+            "whatsapp_opt_in": False,
+            "bot_language": "en",
             "active_role": "owner",
             "has_password": False,
             "is_configured": False,
             "supported_states": SUPPORTED_STATES,
         }
+    row_d = dict(row)
     return {
-        "owner_name": row["owner_name"],
-        "shop_name": row["shop_name"],
-        "state": row["state"],
-        "warehouse_phone": row["warehouse_phone"],
-        "active_role": row["active_role"],
-        "has_password": bool(row["password_hash"]),
+        "owner_name": row_d["owner_name"],
+        "shop_name": row_d["shop_name"],
+        "state": row_d["state"],
+        "warehouse_phone": row_d["warehouse_phone"],
+        "owner_whatsapp_phone": row_d.get("owner_whatsapp_phone") or "",
+        "whatsapp_opt_in": bool(row_d.get("whatsapp_opt_in") or 0),
+        "bot_language": row_d.get("bot_language") or "en",
+        "active_role": row_d["active_role"],
+        "has_password": bool(row_d["password_hash"]),
         "is_configured": True,
         "supported_states": SUPPORTED_STATES,
     }
@@ -360,7 +367,8 @@ def login_or_update_profile(conn: sqlite3.Connection, payload: Dict[str, Any]) -
     """Authenticate/register shop owner with name, shop name, password & state, or switch employee role."""
     role = payload.get("role", "owner")
     now_iso = _now_iso()
-    existing = conn.execute("SELECT * FROM shop_profiles WHERE id = 1").fetchone()
+    existing_row = conn.execute("SELECT * FROM shop_profiles WHERE id = 1").fetchone()
+    existing = dict(existing_row) if existing_row else None
 
     if role == "employee":
         if existing:
@@ -384,7 +392,30 @@ def login_or_update_profile(conn: sqlite3.Connection, payload: Dict[str, Any]) -
     final_owner = owner_name or (existing["owner_name"] if existing else "Shop Owner")
     final_shop = shop_name or (existing["shop_name"] if existing else "StockSaathi Kirana Store")
     final_state = state or (existing["state"] if existing else "Odisha")
-    final_phone = warehouse_phone if payload.get("warehouse_phone") is not None else (existing["warehouse_phone"] if existing else "")
+    final_phone = (
+        warehouse_phone
+        if payload.get("warehouse_phone") is not None
+        else (existing["warehouse_phone"] if existing else "")
+    )
+    final_owner_wa = (
+        (payload.get("owner_whatsapp_phone") or "").strip()
+        if payload.get("owner_whatsapp_phone") is not None
+        else (existing.get("owner_whatsapp_phone", "") if existing else "")
+    )
+    final_opt_in = (
+        1
+        if payload.get("whatsapp_opt_in")
+        else (
+            0
+            if payload.get("whatsapp_opt_in") is False
+            else int(existing.get("whatsapp_opt_in", 0) if existing else 0)
+        )
+    )
+    final_bot_lang = (
+        payload.get("bot_language")
+        if payload.get("bot_language") in ("en", "hi", "or")
+        else (existing.get("bot_language", "en") if existing else "en")
+    )
 
     pw_hash = existing["password_hash"] if existing else ""
     if raw_password and payload.get("verify_existing") and pw_hash:
@@ -398,18 +429,33 @@ def login_or_update_profile(conn: sqlite3.Connection, payload: Dict[str, Any]) -
     conn.execute(
         """
         INSERT INTO shop_profiles (
-            id, owner_name, shop_name, state, warehouse_phone, password_hash, active_role, updated_at
-        ) VALUES (1, ?, ?, ?, ?, ?, 'owner', ?)
+            id, owner_name, shop_name, state, warehouse_phone,
+            owner_whatsapp_phone, whatsapp_opt_in, bot_language,
+            password_hash, active_role, updated_at
+        ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, 'owner', ?)
         ON CONFLICT(id) DO UPDATE SET
             owner_name = excluded.owner_name,
             shop_name = excluded.shop_name,
             state = excluded.state,
             warehouse_phone = excluded.warehouse_phone,
+            owner_whatsapp_phone = excluded.owner_whatsapp_phone,
+            whatsapp_opt_in = excluded.whatsapp_opt_in,
+            bot_language = excluded.bot_language,
             password_hash = CASE WHEN excluded.password_hash != '' THEN excluded.password_hash ELSE shop_profiles.password_hash END,
             active_role = 'owner',
             updated_at = excluded.updated_at
         """,
-        (final_owner, final_shop, final_state, final_phone, pw_hash, now_iso),
+        (
+            final_owner,
+            final_shop,
+            final_state,
+            final_phone,
+            final_owner_wa,
+            final_opt_in,
+            final_bot_lang,
+            pw_hash,
+            now_iso,
+        ),
     )
 
     ds_id = get_active_dataset_id(conn)
@@ -1480,7 +1526,16 @@ def build_auto_warehouse_dispatch(conn: sqlite3.Connection) -> Optional[Dict[str
         (ds_id,),
     ).fetchone()
     history_rows = conn.execute(
-        "SELECT id, shop_name, state, total_boxes, total_cost, status, approved_at FROM warehouse_dispatches WHERE dataset_id = ? ORDER BY id DESC LIMIT 10",
+        """
+        SELECT
+            id, shop_name, state, warehouse_phone, total_boxes, total_cost,
+            status, bot_status, wa_message_id, supplier_eta_date,
+            approval_channel, supplier_notes, sent_at, supplier_confirmed_at,
+            delivered_at, approved_at
+        FROM warehouse_dispatches
+        WHERE dataset_id = ?
+        ORDER BY id DESC LIMIT 10
+        """,
         (ds_id,),
     ).fetchall()
 
@@ -1504,8 +1559,11 @@ def build_auto_warehouse_dispatch(conn: sqlite3.Connection) -> Optional[Dict[str
     }
 
 
-def approve_warehouse_dispatch(conn: sqlite3.Connection) -> Optional[Dict[str, Any]]:
-    """Record owner's one-tap approval for sending the prepared warehouse WhatsApp query."""
+def approve_warehouse_dispatch(
+    conn: sqlite3.Connection,
+    approval_channel: str = "web_ui",
+) -> Optional[Dict[str, Any]]:
+    """Record owner's explicit approval for a prepared warehouse WhatsApp query."""
     plan = build_auto_warehouse_dispatch(conn)
     if plan is None:
         return None
@@ -1514,8 +1572,9 @@ def approve_warehouse_dispatch(conn: sqlite3.Connection) -> Optional[Dict[str, A
         """
         INSERT INTO warehouse_dispatches (
             dataset_id, shop_name, owner_name, state, warehouse_phone,
-            message_text, total_boxes, total_cost, status, created_at, approved_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'approved_whatsapp', ?, ?)
+            message_text, total_boxes, total_cost, status, items_json,
+            approval_channel, bot_status, created_at, approved_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'approved_whatsapp', ?, ?, 'approved_pending_send', ?, ?)
         """,
         (
             plan["dataset_id"],
@@ -1526,6 +1585,8 @@ def approve_warehouse_dispatch(conn: sqlite3.Connection) -> Optional[Dict[str, A
             plan["message_text"],
             plan["total_boxes"],
             plan["total_cost"],
+            json.dumps(plan["items"]),
+            approval_channel,
             now_iso,
             now_iso,
         ),

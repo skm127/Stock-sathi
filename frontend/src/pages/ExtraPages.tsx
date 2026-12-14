@@ -1125,6 +1125,13 @@ export function LoginPage({
   const [shopName, setShopName] = React.useState(profile?.shop_name || "");
   const [state, setState] = React.useState(profile?.state || "Odisha");
   const [warehousePhone, setWarehousePhone] = React.useState(profile?.warehouse_phone || "");
+  const [ownerWhatsappPhone, setOwnerWhatsappPhone] = React.useState(
+    profile?.owner_whatsapp_phone || ""
+  );
+  const [whatsappOptIn, setWhatsappOptIn] = React.useState(Boolean(profile?.whatsapp_opt_in));
+  const [botLanguage, setBotLanguage] = React.useState<"en" | "hi" | "or">(
+    profile?.bot_language || "en"
+  );
   const [password, setPassword] = React.useState("");
   const [showPw, setShowPw] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
@@ -1136,6 +1143,9 @@ export function LoginPage({
       setShopName(profile.shop_name);
       setState(profile.state);
       setWarehousePhone(profile.warehouse_phone);
+      setOwnerWhatsappPhone(profile.owner_whatsapp_phone || "");
+      setWhatsappOptIn(Boolean(profile.whatsapp_opt_in));
+      setBotLanguage(profile.bot_language || "en");
       if (profile.has_password) {
         setAuthTab("signin");
       }
@@ -1160,6 +1170,9 @@ export function LoginPage({
         shop_name: shopName,
         state,
         warehouse_phone: warehousePhone,
+        owner_whatsapp_phone: ownerWhatsappPhone,
+        whatsapp_opt_in: whatsappOptIn,
+        bot_language: botLanguage,
         password,
         verify_existing: authTab === "signin" && Boolean(profile?.has_password),
       });
@@ -1181,6 +1194,9 @@ export function LoginPage({
         shop_name: "Mohanty Kirana & Provision Store",
         state: "Odisha",
         warehouse_phone: "919876543210",
+        owner_whatsapp_phone: "919811112222",
+        whatsapp_opt_in: true,
+        bot_language: "en",
         password: "",
       });
       finishAuth("owner", "/");
@@ -1312,7 +1328,7 @@ export function LoginPage({
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-[#A0A6B4]">Warehouse WhatsApp Number</label>
+                <label className="mb-1 block text-xs text-[#A0A6B4]">Warehouse / Supplier WhatsApp</label>
                 <input
                   value={warehousePhone}
                   onChange={(e) => setWarehousePhone(e.target.value)}
@@ -1320,7 +1336,40 @@ export function LoginPage({
                   className="w-full rounded-xl border border-white/15 bg-[#0B0D12] px-3.5 py-2.5 text-xs text-[#F4F5F7] tabular focus:border-[#5EEAD4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5EEAD4]"
                 />
               </div>
+              <div>
+                <label className="mb-1 block text-xs text-[#A0A6B4]">Owner Personal WhatsApp (Bot Approvals)</label>
+                <input
+                  value={ownerWhatsappPhone}
+                  onChange={(e) => setOwnerWhatsappPhone(e.target.value)}
+                  placeholder="e.g. 919811112222"
+                  className="w-full rounded-xl border border-white/15 bg-[#0B0D12] px-3.5 py-2.5 text-xs text-[#F4F5F7] tabular focus:border-[#5EEAD4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5EEAD4]"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-[#A0A6B4]">WhatsApp Bot Language</label>
+                <select
+                  value={botLanguage}
+                  onChange={(e) => setBotLanguage(e.target.value as "en" | "hi" | "or")}
+                  className="w-full rounded-xl border border-white/15 bg-[#0B0D12] px-3.5 py-2.5 text-xs text-[#F4F5F7] focus:border-[#5EEAD4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5EEAD4]"
+                >
+                  <option value="en">English (EN)</option>
+                  <option value="hi">Hindi (हिन्दी)</option>
+                  <option value="or">Odia (ଓଡ଼ିଆ)</option>
+                </select>
+              </div>
             </div>
+
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs text-[#A0A6B4]">
+              <input
+                type="checkbox"
+                checked={whatsappOptIn}
+                onChange={(e) => setWhatsappOptIn(e.target.checked)}
+                className="h-4 w-4 rounded border-white/20 accent-[#5EEAD4]"
+              />
+              <span>
+                Allow WhatsApp Bot to notify Owner WhatsApp for one-tap approvals (suppliers are never messaged until you approve).
+              </span>
+            </label>
 
             <div>
               <label className="mb-1 block text-xs text-[#A0A6B4]">Password</label>

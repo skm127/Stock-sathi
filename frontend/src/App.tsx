@@ -19,6 +19,7 @@ import { TestReportPage } from "@/pages/TestReportPage";
 import { TimeMachinePage } from "@/pages/TimeMachinePage";
 import { TodayPage } from "@/pages/TodayPage";
 import { UploadPage } from "@/pages/UploadPage";
+import { WhatsAppBotPage } from "@/pages/WhatsAppBotPage";
 import type { QualityReport, ShopProfile, UserRole } from "@/types";
 
 export default function App() {
@@ -132,6 +133,7 @@ export default function App() {
             }
           />
           <Route path="/planner" element={<MoneyPlannerPage lang={lang} />} />
+          <Route path="/whatsapp-bot" element={<WhatsAppBotPage />} />
           <Route path="/festivals" element={<FestiveTimelinePage lang={lang} />} />
           <Route path="/price-watch" element={<PriceWatchPage lang={lang} />} />
           <Route path="/time-machine" element={<TimeMachinePage lang={lang} />} />

@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.db.database import init_db
-from app.routers import extras, inventory_actions, plan, reports, upload
+from app.routers import extras, inventory_actions, plan, reports, upload, whatsapp
 
 
 @asynccontextmanager
@@ -39,6 +39,7 @@ app.include_router(inventory_actions.router)
 app.include_router(plan.router)
 app.include_router(reports.router)
 app.include_router(extras.router)
+app.include_router(whatsapp.router)
 
 
 @app.get("/health")

@@ -67,12 +67,23 @@ def init_db(db_path: Optional[Path] = None) -> None:
                 shop_name TEXT NOT NULL DEFAULT 'StockSaathi Store',
                 state TEXT NOT NULL DEFAULT 'Odisha',
                 warehouse_phone TEXT NOT NULL DEFAULT '',
+                owner_whatsapp_phone TEXT NOT NULL DEFAULT '',
+                whatsapp_opt_in INTEGER NOT NULL DEFAULT 0,
+                bot_language TEXT NOT NULL DEFAULT 'en',
                 password_hash TEXT NOT NULL DEFAULT '',
                 active_role TEXT NOT NULL DEFAULT 'owner',
                 updated_at TEXT NOT NULL
             )
             """
         )
+        sp_cols = {row["name"] for row in conn.execute("PRAGMA table_info(shop_profiles)").fetchall()}
+        if "owner_whatsapp_phone" not in sp_cols:
+            conn.execute("ALTER TABLE shop_profiles ADD COLUMN owner_whatsapp_phone TEXT NOT NULL DEFAULT ''")
+        if "whatsapp_opt_in" not in sp_cols:
+            conn.execute("ALTER TABLE shop_profiles ADD COLUMN whatsapp_opt_in INTEGER NOT NULL DEFAULT 0")
+        if "bot_language" not in sp_cols:
+            conn.execute("ALTER TABLE shop_profiles ADD COLUMN bot_language TEXT NOT NULL DEFAULT 'en'")
+
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS warehouse_dispatches (
@@ -86,8 +97,50 @@ def init_db(db_path: Optional[Path] = None) -> None:
                 total_boxes INTEGER NOT NULL DEFAULT 0,
                 total_cost REAL NOT NULL DEFAULT 0.0,
                 status TEXT NOT NULL DEFAULT 'approved_whatsapp',
+                items_json TEXT NOT NULL DEFAULT '[]',
+                wa_message_id TEXT,
+                supplier_eta_date TEXT,
+                approval_channel TEXT NOT NULL DEFAULT 'web_ui',
+                bot_status TEXT NOT NULL DEFAULT 'draft',
+                supplier_notes TEXT NOT NULL DEFAULT '',
+                sent_at TEXT,
+                supplier_confirmed_at TEXT,
+                delivered_at TEXT,
                 created_at TEXT NOT NULL,
                 approved_at TEXT NOT NULL
+            )
+            """
+        )
+        wd_cols = {row["name"] for row in conn.execute("PRAGMA table_info(warehouse_dispatches)").fetchall()}
+        for col_sql in [
+            ("items_json", "TEXT NOT NULL DEFAULT '[]'"),
+            ("wa_message_id", "TEXT"),
+            ("supplier_eta_date", "TEXT"),
+            ("approval_channel", "TEXT NOT NULL DEFAULT 'web_ui'"),
+            ("bot_status", "TEXT NOT NULL DEFAULT 'draft'"),
+            ("supplier_notes", "TEXT NOT NULL DEFAULT ''"),
+            ("sent_at", "TEXT"),
+            ("supplier_confirmed_at", "TEXT"),
+            ("delivered_at", "TEXT"),
+        ]:
+            if col_sql[0] not in wd_cols:
+                conn.execute(f"ALTER TABLE warehouse_dispatches ADD COLUMN {col_sql[0]} {col_sql[1]}")
+
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS whatsapp_messages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                dataset_id INTEGER REFERENCES datasets(id) ON DELETE CASCADE,
+                dispatch_id INTEGER REFERENCES warehouse_dispatches(id) ON DELETE CASCADE,
+                direction TEXT NOT NULL CHECK (direction IN ('outbound', 'inbound')),
+                peer_role TEXT NOT NULL CHECK (peer_role IN ('owner', 'supplier', 'unknown')),
+                phone TEXT NOT NULL,
+                wa_message_id TEXT,
+                message_type TEXT NOT NULL DEFAULT 'text',
+                body_text TEXT NOT NULL,
+                payload_json TEXT NOT NULL DEFAULT '{}',
+                delivery_status TEXT NOT NULL DEFAULT 'queued',
+                created_at TEXT NOT NULL
             )
             """
         )

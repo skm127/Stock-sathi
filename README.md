@@ -34,7 +34,7 @@ StockSaathi helps small Indian retail and wholesale shop owners upload `sales.cs
 cp .env.example .env
 ```
 
-Optional: set `NVIDIA_API_KEY` in `.env` (or in your shell environment) when LLM explanations are enabled in Phase 3+. The application works completely offline without an API key.
+Optional: set `NVIDIA_API_KEY` in `.env` when LLM explanations are enabled, and optionally set Meta WhatsApp Cloud API credentials (`WHATSAPP_PROVIDER=meta_cloud`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`) for live WhatsApp delivery. Without those keys, StockSaathi runs cleanly offline with deterministic templates and the **Sandbox WhatsApp Bot Simulator** (`/whatsapp-bot`).
 
 ### 2. Backend Python Environment
 

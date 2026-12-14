@@ -18,6 +18,7 @@ import type {
   TestReportResponse,
   UserRole,
   WarehouseDispatchResponse,
+  WhatsAppBotStatus,
 } from "@/types";
 
 const API_BASE = (import.meta.env?.VITE_API_BASE_URL as string | undefined) || "/api";
@@ -305,6 +306,9 @@ export const api = {
           shop_name?: string;
           state?: string;
           warehouse_phone?: string;
+          owner_whatsapp_phone?: string;
+          whatsapp_opt_in?: boolean;
+          bot_language?: "en" | "hi" | "or";
           password?: string;
           verify_existing?: boolean;
         },
@@ -333,6 +337,57 @@ export const api = {
   async runAgentCheck() {
     const out = await request<{ alerts_created: number; notifications: NotificationItem[] }>("/agent/run", {
       method: "POST",
+    });
+    notifyStoreUpdated();
+    return out;
+  },
+
+  getWhatsAppStatus() {
+    return request<WhatsAppBotStatus>("/whatsapp/status");
+  },
+
+  async notifyOwnerWhatsApp() {
+    const out = await request<WhatsAppBotStatus>("/whatsapp/notify-owner", {
+      method: "POST",
+    });
+    notifyStoreUpdated();
+    return out;
+  },
+
+  async sendWhatsAppDispatch(payload: { dispatch_id?: number; budget_cap?: number } = {}) {
+    const out = await request<WhatsAppBotStatus>("/whatsapp/dispatch/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    notifyStoreUpdated();
+    return out;
+  },
+
+  async markDispatchDelivered(dispatchId: number) {
+    const out = await request<WhatsAppBotStatus>(`/whatsapp/dispatch/${dispatchId}/delivered`, {
+      method: "POST",
+    });
+    notifyStoreUpdated();
+    return out;
+  },
+
+  async simulateWhatsAppInbound(payload: {
+    sender_phone: string;
+    text_body: string;
+    button_id?: string;
+    peer_hint?: "owner" | "supplier";
+  }) {
+    const out = await request<{
+      handled: boolean;
+      peer_role: string;
+      dispatch_id?: number | null;
+      reply_text: string;
+      status?: WhatsAppBotStatus;
+    }>("/whatsapp/sandbox/inbound", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
     });
     notifyStoreUpdated();
     return out;

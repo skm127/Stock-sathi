@@ -404,6 +404,9 @@ export interface ShopProfile {
   shop_name: string;
   state: string;
   warehouse_phone: string;
+  owner_whatsapp_phone: string;
+  whatsapp_opt_in: boolean;
+  bot_language: "en" | "hi" | "or";
   active_role: UserRole;
   has_password: boolean;
   is_configured: boolean;
@@ -484,6 +487,56 @@ export interface DueItem {
   due_date: string;
   is_settled: boolean;
   notes: string;
+}
+
+export interface WhatsAppMessageItem {
+  id: number;
+  dataset_id: number | null;
+  dispatch_id: number | null;
+  direction: "outbound" | "inbound";
+  peer_role: "owner" | "supplier" | "unknown";
+  phone: string;
+  wa_message_id: string | null;
+  message_type: string;
+  body_text: string;
+  delivery_status: string;
+  created_at: string;
+}
+
+export interface WhatsAppDispatchRecord {
+  id: number;
+  dataset_id: number;
+  shop_name: string;
+  owner_name: string;
+  state: string;
+  warehouse_phone: string;
+  message_text: string;
+  total_boxes: number;
+  total_cost: number;
+  status: string;
+  bot_status: string;
+  wa_message_id: string | null;
+  supplier_eta_date: string | null;
+  approval_channel: string;
+  supplier_notes: string;
+  sent_at: string | null;
+  supplier_confirmed_at: string | null;
+  delivered_at: string | null;
+  created_at: string;
+  approved_at: string;
+  items: WarehouseDispatchItem[];
+}
+
+export interface WhatsAppBotStatus {
+  provider: string;
+  meta_configured: boolean;
+  owner_whatsapp_phone: string;
+  warehouse_phone: string;
+  whatsapp_opt_in: boolean;
+  bot_language: "en" | "hi" | "or";
+  auto_sent: boolean;
+  dispatches: WhatsAppDispatchRecord[];
+  messages: WhatsAppMessageItem[];
 }
 
 export interface NotificationItem {

@@ -33,11 +33,27 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 12.0
     llm_enable_thinking: bool = False
 
+    # Optional WhatsApp Cloud API config (works in built-in Sandbox mode if unset)
+    whatsapp_provider: str = "sandbox"
+    whatsapp_access_token: str = ""
+    whatsapp_phone_number_id: str = ""
+    whatsapp_verify_token: str = "stocksaathi_verify_token"
+    whatsapp_app_secret: str = ""
+    whatsapp_graph_api_version: str = "v21.0"
+
     model_config = SettingsConfigDict(
         env_file=(str(REPO_ROOT / ".env"), str(BACKEND_DIR / ".env")),
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @property
+    def resolved_whatsapp_provider(self) -> str:
+        if (
+            (self.whatsapp_provider or "").lower() == "meta_cloud" or bool(self.whatsapp_access_token)
+        ) and bool(self.whatsapp_access_token) and bool(self.whatsapp_phone_number_id):
+            return "meta_cloud"
+        return "sandbox"
 
     @property
     def db_path(self) -> Path:

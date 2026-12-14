@@ -113,6 +113,12 @@ export function TodayPage({
 
   const handleApproveWarehouse = async () => {
     if (!dispatchPlan) return;
+    if (dispatchPlan.warehouse_phone) {
+      await api.sendWhatsAppDispatch();
+      const updated = await api.getWarehouseDispatch();
+      setDispatchPlan(updated);
+      return;
+    }
     const updated = await api.approveWarehouseDispatch();
     setDispatchPlan(updated);
     window.open(updated.wa_me_url, "_blank", "noopener,noreferrer");
@@ -454,15 +460,23 @@ export function TodayPage({
                   : "Awaiting owner tap — never sends automatically."}
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleApproveWarehouse}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#34D399] px-4 py-2 text-xs font-semibold text-[#0B0D12] transition-opacity duration-150 hover:opacity-90"
               >
                 <MessageSquareShare className="h-3.5 w-3.5" />
-                Approve &amp; Send to Warehouse on WhatsApp
+                {dispatchPlan.warehouse_phone
+                  ? "Approve & Send via Bot"
+                  : "Approve & Open WhatsApp"}
               </button>
+              <Link
+                to="/whatsapp-bot"
+                className="rounded-xl border border-[#5EEAD4]/35 bg-[#5EEAD4]/10 px-3 py-2 text-xs font-medium text-[#5EEAD4] hover:bg-[#5EEAD4]/20"
+              >
+                Open Bot Console →
+              </Link>
               <button
                 type="button"
                 onClick={() => setWaSlipOpen(false)}

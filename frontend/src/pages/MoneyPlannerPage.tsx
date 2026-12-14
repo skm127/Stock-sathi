@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -29,6 +30,8 @@ export function MoneyPlannerPage({ lang = "en" }: { lang?: AppLang }) {
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
   const [waPreviewOpen, setWaPreviewOpen] = React.useState(false);
+  const [botSentNotice, setBotSentNotice] = React.useState<string | null>(null);
+  const [sendingBot, setSendingBot] = React.useState(false);
 
   const fetchPlan = React.useCallback(async () => {
     setLoading(true);
@@ -332,16 +335,42 @@ export function MoneyPlannerPage({ lang = "en" }: { lang?: AppLang }) {
           <pre className="max-h-48 overflow-auto rounded-xl border border-white/10 bg-[#0B0D12] p-3 text-xs whitespace-pre-wrap text-[#F4F5F7]">
             {whatsappText}
           </pre>
-          <div className="flex items-center justify-between text-xs text-[#A0A6B4]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#A0A6B4]">
             <span>StockSaathi never sends messages automatically.</span>
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#5EEAD4] px-4 py-2 font-semibold text-[#0B0D12]"
-            >
-              Open in WhatsApp
-            </a>
+            <div className="flex flex-wrap items-center gap-2">
+              {botSentNotice ? (
+                <Link to="/whatsapp-bot" className="text-[#34D399] hover:underline">
+                  {botSentNotice} View Thread →
+                </Link>
+              ) : null}
+              <button
+                type="button"
+                disabled={sendingBot}
+                onClick={async () => {
+                  setSendingBot(true);
+                  setBotSentNotice(null);
+                  try {
+                    await api.sendWhatsAppDispatch({ budget_cap: plan.effective_budget });
+                    setBotSentNotice("Dispatched via WhatsApp Bot.");
+                  } catch (err) {
+                    setBotSentNotice(err instanceof Error ? err.message : "Configure phone in Store Setup.");
+                  } finally {
+                    setSendingBot(false);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#34D399]/40 bg-[#34D399]/15 px-3.5 py-2 font-semibold text-[#34D399] hover:bg-[#34D399]/25 disabled:opacity-50"
+              >
+                {sendingBot ? "Sending..." : "Send Budget Order via Bot"}
+              </button>
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#5EEAD4] px-4 py-2 font-semibold text-[#0B0D12]"
+              >
+                Open in WhatsApp
+              </a>
+            </div>
           </div>
         </GlassCard>
       ) : null}
