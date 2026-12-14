@@ -1,0 +1,6 @@
+date,product_id,quantity,selling_price,sales_value,transaction_id
+2026-12-01,P001,2,540,1080,M-1
+02/12/2026,P001,3,540,1620,M-2
+03-Dec-2026,P001,1,540,540,M-3
+04/12/2026,P001,N/A,540,0,M-4
+not-a-date,P001,2,abc,bad,M-5

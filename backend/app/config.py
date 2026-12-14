@@ -1,0 +1,51 @@
+"""Application configuration loaded from environment variables."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import List
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+REPO_ROOT = BACKEND_DIR.parent
+
+
+class Settings(BaseSettings):
+    """Runtime settings for StockSaathi."""
+
+    stocksaathi_db_path: str = str(BACKEND_DIR / "stocksaathi.db")
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,https://skm127.github.io"
+
+    # Optional LLM config (Phase 3 explainer)
+    nvidia_api_key: str = ""
+    llm_api_key: str = ""
+    llm_base_url: str = "https://integrate.api.nvidia.com/v1"
+    llm_model: str = "nvidia/nemotron-3-ultra-550b-a55b"
+    llm_timeout_seconds: float = 12.0
+    llm_enable_thinking: bool = False
+
+    model_config = SettingsConfigDict(
+        env_file=(str(REPO_ROOT / ".env"), str(BACKEND_DIR / ".env")),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    @property
+    def db_path(self) -> Path:
+        p = Path(self.stocksaathi_db_path)
+        if not p.is_absolute():
+            p = REPO_ROOT / p
+        return p
+
+    @property
+    def cors_origin_list(self) -> List[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def resolved_llm_api_key(self) -> str:
+        return self.llm_api_key or self.nvidia_api_key or os.environ.get("NVIDIA_API_KEY", "")
+
+
+settings = Settings()

@@ -1,0 +1,79 @@
+{
+  "as_of_date": "2026-12-13",
+  "prepared_date": "2026-12-14",
+  "headline": "Retail inflation 6.17% YoY, Food inflation 9.04% YoY (MoSPI Nov 2026)",
+  "source": "Department of Consumer Affairs (fcainfoweb.nic.in) & MoSPI",
+  "disclaimers": [
+    "A trend is not a price forecast.",
+    "National averages can differ from local mandi rates."
+  ],
+  "macro": {
+    "retail_cpi_yoy_pct": 6.17,
+    "food_cpi_yoy_pct": 9.04
+  },
+  "commodities": [
+    {
+      "id": "atta",
+      "label": "Atta (Whole Wheat Flour)",
+      "avg_retail_price_per_kg": 38.43,
+      "unit_label": "per kg",
+      "yoy_change_pct": 6.2,
+      "trend": "rising",
+      "keywords": ["atta", "whole wheat"]
+    },
+    {
+      "id": "sugar",
+      "label": "Sugar",
+      "avg_retail_price_per_kg": 60.65,
+      "unit_label": "per kg",
+      "yoy_change_pct": 33.0,
+      "trend": "rising",
+      "keywords": ["sugar", "chini"]
+    },
+    {
+      "id": "onion",
+      "label": "Onion",
+      "avg_retail_price_per_kg": 46.15,
+      "unit_label": "per kg",
+      "yoy_change_pct": 118.0,
+      "trend": "rising",
+      "keywords": ["onion", "pyaz", "kanda"]
+    },
+    {
+      "id": "mustard_oil",
+      "label": "Mustard oil, packed",
+      "avg_retail_price_per_kg": 224.84,
+      "unit_label": "per kg/L",
+      "yoy_change_pct": 11.5,
+      "trend": "rising",
+      "keywords": ["mustard oil", "kachi ghani"]
+    },
+    {
+      "id": "soya_oil",
+      "label": "Soya / Cooking oil, packed",
+      "avg_retail_price_per_kg": 169.28,
+      "unit_label": "per kg/L",
+      "yoy_change_pct": 9.0,
+      "trend": "rising",
+      "keywords": ["soya oil", "sunflower oil", "refined oil", "cooking oil"]
+    },
+    {
+      "id": "tomato",
+      "label": "Tomato",
+      "avg_retail_price_per_kg": null,
+      "unit_label": "per kg",
+      "yoy_change_pct": -19.0,
+      "trend": "falling",
+      "keywords": ["tomato"]
+    },
+    {
+      "id": "potato",
+      "label": "Potato",
+      "avg_retail_price_per_kg": null,
+      "unit_label": "per kg",
+      "yoy_change_pct": -17.0,
+      "trend": "falling",
+      "keywords": ["fresh potato", "potato 1kg", "potato 2kg", "potatoes"]
+    }
+  ]
+}
