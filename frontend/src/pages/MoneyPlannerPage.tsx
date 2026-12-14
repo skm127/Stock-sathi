@@ -499,30 +499,41 @@ export function MoneyPlannerPage({ lang = "en" }: { lang?: AppLang }) {
                         </td>
                       </tr>
                     ) : (
-                      plan.can_wait.map((item) => (
-                        <tr key={item.product_id} className="hover:bg-white/[0.03]">
-                          <td className="px-4 py-2.5">
-                            <span className="block font-medium text-[#F4F5F7]">
-                              {item.product_name}
-                            </span>
-                            <span className="text-[11px] text-[#A0A6B4]">
-                              {item.product_id}
-                            </span>
-                          </td>
-                          <td className="px-4 py-2.5">
-                            <StatusBadge status={item.status} />
-                          </td>
-                          <td className="px-4 py-2.5 text-right text-[#A0A6B4] tabular">
-                            {item.recommended_order_qty}
-                          </td>
-                          <td className="px-4 py-2.5 text-right text-[#F4F5F7] tabular">
-                            {formatINR(item.total_cost)}
-                          </td>
-                          <td className="px-4 py-2.5 text-right text-[#FBBF24] tabular">
-                            {formatINR(item.margin_protected)}
-                          </td>
-                        </tr>
-                      ))
+                      (() => {
+                        const fundedPids = new Set(plan.buy_now.map((b) => b.product_id));
+                        return plan.can_wait.map((item) => {
+                          const isPartialRemainder = fundedPids.has(item.product_id);
+                          return (
+                            <tr key={item.product_id} className="hover:bg-white/[0.03]">
+                              <td className="px-4 py-2.5">
+                                <span className="block font-medium text-[#F4F5F7]">
+                                  {item.product_name}
+                                </span>
+                                <span className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#A0A6B4]">
+                                  <span>{item.product_id}</span>
+                                  {isPartialRemainder ? (
+                                    <span className="rounded bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-medium text-[#FBBF24]">
+                                      Remaining balance packs
+                                    </span>
+                                  ) : null}
+                                </span>
+                              </td>
+                              <td className="px-4 py-2.5">
+                                <StatusBadge status={item.status} />
+                              </td>
+                              <td className="px-4 py-2.5 text-right text-[#A0A6B4] tabular">
+                                {item.recommended_order_qty}
+                              </td>
+                              <td className="px-4 py-2.5 text-right text-[#F4F5F7] tabular">
+                                {formatINR(item.total_cost)}
+                              </td>
+                              <td className="px-4 py-2.5 text-right text-[#FBBF24] tabular">
+                                {formatINR(item.margin_protected)}
+                              </td>
+                            </tr>
+                          );
+                        });
+                      })()
                     )}
                   </tbody>
                 </table>

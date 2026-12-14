@@ -17,11 +17,11 @@ import sqlite3
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from app.config import REPO_ROOT
+from app.data_paths import resolve_data_file
 from app.core.ingestion import get_quality_report
 from app.db.database import get_active_dataset_id
 
-EXPECTED_FINDINGS_PATH = REPO_ROOT / "data" / "expected_findings.csv"
+EXPECTED_FINDINGS_PATH = resolve_data_file("expected_findings.csv")
 
 
 def _compare_with_expected_findings(

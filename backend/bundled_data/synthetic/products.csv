@@ -1,0 +1,53 @@
+product_id,product_name,category,pack_size,shelf_life_days,launch_date
+P001,India Gate Basmati Rice 5kg,Staples,4,365,2025-01-10
+P002,Fortune Sunflower Oil 1L,Cooking Oil,12,270,2025-01-10
+P003,Tata Sampann Besan 1kg,Flours & Pulses,10,180,2025-01-10
+P004,Haldiram Aloo Bhujia 400g,Snacks,12,150,2025-01-10
+P005,Amul Pure Ghee 1L,Dairy & Staples,6,270,2025-01-10
+P006,Maaza Mango Drink 1.2L,Beverages,12,180,2025-01-10
+P007,Glucon-D Tangy Orange 500g,Beverages,12,365,2025-01-10
+P008,Amul Masti Buttermilk 200ml,Dairy,24,90,2025-01-10
+P009,Dabur Chyawanprash 500g,Health & Wellness,6,540,2025-01-10
+P010,Dabur Pure Honey 500g,Health & Wellness,6,540,2025-01-10
+P011,Saffola Masala Oats 500g,Breakfast,10,270,2025-01-10
+P012,Kachi Ghani Mustard Oil 1L,Cooking Oil,12,270,2025-01-10
+P013,Roasted Makhana Jar 100g,Healthy Snacks,12,180,2025-01-10
+P014,Organic Millet Noodles 250g,Noodles & Pasta,12,270,2025-01-10
+P015,Classic Glucose Biscuits 250g,Snacks,24,180,2025-01-10
+P016,Synthetic Orange Squash 750ml,Beverages,6,365,2025-01-10
+P017,Refined Maida 500g,Flours & Pulses,20,120,2025-01-10
+P018,Tata Sampann Toor Dal 1kg,Flours & Pulses,10,270,2025-01-10
+P019,Aashirvaad Whole Wheat Atta 10kg,Flours & Pulses,4,180,2025-01-10
+P020,Tata Tea Gold 250g,Beverages,12,365,2025-01-10
+P021,Imported Balsamic Vinegar 500ml,Condiments,6,720,2025-01-10
+P022,Festive Dry Fruit Box 500g,Gifting,4,180,2025-01-10
+P023,Organic Quinoa Pack 500g,Health Foods,6,365,2025-01-10
+P024,Gourmet Green Olive Jar 450g,Condiments,6,540,2025-01-10
+P025,Steel Scrubber Value 6-Pack,Home Care,12,999,2025-01-10
+P026,Herbal Hair Oil 300ml,Personal Care,6,540,2025-01-10
+P027,Amul Taaza Milk 1L Tetra,Dairy,24,180,2025-01-10
+P028,Maggi 2-Min Noodles 12-Pack,Snacks,12,270,2025-01-10
+P029,Surf Excel Quick Wash 1kg,Home Care,8,540,2025-01-10
+P030,Tata Salt Iodized 1kg,Staples,25,720,2025-01-10
+P031,Parle-G Family Pack 800g,Snacks,12,180,2025-01-10
+P032,Dettol Antiseptic Soap 4-Pack,Personal Care,12,720,2025-01-10
+P033,Colgate Strong Teeth 200g,Personal Care,12,720,2025-01-10
+P034,Prestige Cooker Gasket,Kitchen,5,999,2025-01-10
+P035,Good Knight Refill Twin Pack,Home Care,6,720,2025-01-10
+P036,Baking Soda & Yeast Combo,Baking,10,365,2025-01-10
+P037,Madhur Pure Sugar 1kg,Staples,20,720,2025-01-10
+P038,Fortune Indori Poha 1kg,Breakfast,15,270,2025-01-10
+P039,Lifebuoy Total Soap 4-Pack,Personal Care,12,720,2025-01-10
+P040,Vim Dishwash Gel 500ml,Home Care,12,540,2025-01-10
+P041,Everest Kashmiri Mirch 200g,Spices,10,365,2025-01-10
+P042,Everest Haldi Powder 200g,Spices,10,365,2025-01-10
+P043,Nescafe Classic Jar 100g,Beverages,6,540,2025-01-10
+P044,Britannia Marie Gold 250g,Snacks,24,180,2025-01-10
+P045,Kissan Fresh Tomato Ketchup 950g,Condiments,12,365,2025-01-10
+P046,Organic A2 Cow Ghee 500ml,Dairy & Staples,4,270,2026-12-05
+P047,Sprouted Millet Cookies 200g,Snacks,12,180,2026-11-15
+P048,Tata Sampann Kabuli Chana 1kg,Flours & Pulses,10,365,2025-01-10
+P049,Catch Black Pepper Powder 100g,Spices,10,365,2025-01-10
+P050,Maggi Masala-ae-Magic 12-Sachet,Spices,20,270,2025-01-10
+P001,India Gate Basmati Rice 5kg,Staples,4,365,2025-01-10
+P997,Broken Category Item,,10,180,2026-01-01

@@ -214,7 +214,13 @@ export function PriceWatchPage({ lang = "en" }: { lang?: AppLang }) {
                   <p className="mt-0.5 text-[#A0A6B4]">{ea.action_hint}</p>
                 </div>
                 <span className="shrink-0 rounded-md bg-[#F87171]/15 px-2 py-0.5 font-semibold text-[#F87171] tabular">
-                  {ea.days_of_cover}d / {ea.shelf_life_days}d
+                  {ea.days_to_expiry !== null
+                    ? ea.days_to_expiry <= 0
+                      ? "Expired"
+                      : `${ea.days_to_expiry}d left`
+                    : ea.days_of_cover >= 900
+                      ? `No recent sales / ${ea.shelf_life_days}d`
+                      : `${ea.days_of_cover}d / ${ea.shelf_life_days}d`}
                 </span>
               </div>
             ))}

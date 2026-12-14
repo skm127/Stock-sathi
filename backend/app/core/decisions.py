@@ -357,7 +357,8 @@ def build_template_explanation(
         if status == "Dead":
             return f"{name} पिछले {days_idle} दिनों से नहीं बिका और Rs {cash:,.0f} फँसे हैं; नया ऑर्डर न करें।"
         if status == "Slow":
-            return f"{name} की बिक्री धीमी है ({cover} दिन का स्टॉक, {days_idle} दिन से बिक्री नहीं) और Rs {cash:,.0f} फँसे हैं; अभी न खरीदें।"
+            cover_txt = "बिक्री न के बराबर" if d <= 1e-6 else f"{cover} दिन का स्टॉक"
+            return f"{name} की बिक्री धीमी है ({cover_txt}, {days_idle} दिन से बिक्री नहीं) और Rs {cash:,.0f} फँसे हैं; अभी न खरीदें।"
         if status == "Critical":
             return f"{name} केवल {stock:g} बचा है ({d}/दिन बिक्री, {cover} दिन चलेगा), आने में {l_days} दिन लगते हैं; तुरंत {rec_qty} मँगवाएँ।"
         if status == "Reorder":
@@ -368,7 +369,8 @@ def build_template_explanation(
         if status == "Dead":
             return f"{name} ଗତ {days_idle} ଦିନ ହେବ ବିକ୍ରି ହୋଇନାହିଁ ଏବଂ Rs {cash:,.0f} ଅଟକିଛି; ନୂଆ ଅର୍ଡର କରନ୍ତୁ ନାହିଁ।"
         if status == "Slow":
-            return f"{name} ଧୀରେ ବିକ୍ରି ହେଉଛି ({cover} ଦିନର ଷ୍ଟକ୍, {days_idle} ଦିନ ବିକ୍ରି ନାହିଁ), Rs {cash:,.0f} ଅଟକିଛି; ଏବେ କିଣନ୍ତୁ ନାହିଁ।"
+            cover_txt = "ବିକ୍ରି ପ୍ରାୟ ଶୂନ" if d <= 1e-6 else f"{cover} ଦିନର ଷ୍ଟକ୍"
+            return f"{name} ଧୀରେ ବିକ୍ରି ହେଉଛି ({cover_txt}, {days_idle} ଦିନ ବିକ୍ରି ନାହିଁ), Rs {cash:,.0f} ଅଟକିଛି; ଏବେ କିଣନ୍ତୁ ନାହିଁ।"
         if status == "Critical":
             return f"{name} ମାତ୍ର {stock:g} ଅଛି ({d}/ଦିନ ବିକ୍ରି, {cover} ଦିନ ଚାଲିବ), ଆସିବାକୁ {l_days} ଦିନ ଲାଗେ; ତୁରନ୍ତ {rec_qty} ଅର୍ଡର କରନ୍ତୁ।"
         if status == "Reorder":
@@ -383,8 +385,9 @@ def build_template_explanation(
             "do not reorder and consider clearance."
         )
     if status == "Slow":
+        cover_txt = "near-zero recent daily sales" if d <= 1e-6 else f"{cover} days of cover"
         return (
-            f"{name} is slow-moving ({cover} days of cover, {days_idle} days since last sale) "
+            f"{name} is slow-moving ({cover_txt}, {days_idle} days since last sale) "
             f"with Rs {cash:,.0f} tied up; hold off on reordering."
         )
     if status == "Critical":

@@ -24,7 +24,7 @@ export function StockGauge({
 
   const maxDisplay = Math.max(leadTimeDays * 3, 30);
   const pct =
-    status === "Dead"
+    status === "Dead" || daysOfCover >= 900
       ? 100
       : Math.max(4, Math.min(100, Math.round((daysOfCover / maxDisplay) * 100)));
 
@@ -41,7 +41,11 @@ export function StockGauge({
     <div className="space-y-1">
       <div
         className="h-2 w-full overflow-hidden rounded-full bg-white/[0.08]"
-        aria-label={`Stock runway ${daysOfCover} days`}
+        aria-label={
+          daysOfCover >= 900
+            ? "No recent sales"
+            : `Stock runway ${daysOfCover} days`
+        }
       >
         <div
           className={cn("h-full rounded-full transition-[width] duration-150", barColor)}

@@ -61,6 +61,10 @@ export function ProductDetailPage() {
   }
 
   const { item } = detail;
+  const chartSeries = detail.series.map((pt) => ({
+    ...pt,
+    band: pt.p10 !== null && pt.p90 !== null ? [pt.p10, pt.p90] : null,
+  }));
 
   return (
     <div className="space-y-6">
@@ -174,7 +178,7 @@ export function ProductDetailPage() {
 
         <div className="h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={detail.series} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
+            <ComposedChart data={chartSeries} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
               <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
               <XAxis
                 dataKey="date"
@@ -196,13 +200,19 @@ export function ProductDetailPage() {
                   color: "#F4F5F7",
                   fontSize: "12px",
                 }}
+                formatter={(value, name) => {
+                  if (Array.isArray(value) && value.length === 2) {
+                    return [`${formatNumber(Number(value[0]), 1)} – ${formatNumber(Number(value[1]), 1)}`, name];
+                  }
+                  return [formatNumber(Number(value), 1), name];
+                }}
               />
               <Area
                 type="monotone"
-                dataKey="p90"
+                dataKey="band"
                 stroke="none"
                 fill="rgba(94, 234, 212, 0.14)"
-                name="P90 Upper"
+                name="P10–P90 Likely Range"
               />
               <Line
                 type="monotone"
@@ -350,7 +360,9 @@ export function ProductDetailPage() {
           ) : null}
         </div>
         {!detail.weekday_pattern || detail.weekday_pattern.length === 0 ? (
-          <p className="text-xs text-[#A0A6B4]">Not enough daily sales history for a weekday breakdown.</p>
+          <p className="text-xs text-[#A0A6B4]">
+            Weekday breakdown unlocks once at least 14 days of sales history are recorded.
+          </p>
         ) : (
           <div className="h-52 w-full">
             <ResponsiveContainer width="100%" height="100%">

@@ -68,8 +68,10 @@ def _simulate_rule(
                 batch_target = max(float(ps), float(reorder_level))
                 order_qty = int(math.ceil(batch_target / ps) * ps)
         else:
-            # StockSaathi reviews every R=7 days using cutoff-trained (d, sigma)
-            if day_idx % 7 == 0:
+            # StockSaathi reviews every R=7 days AND triggers immediate Critical alerts if cover < L
+            rop = daily_demand * l_days + 1.65 * daily_error * math.sqrt(l_days)
+            is_critical_now = (stock + on_order) < (daily_demand * l_days)
+            if day_idx % 7 == 0 or is_critical_now or (stock + on_order <= rop and on_order == 0):
                 _, order_qty = compute_order_quantity(
                     daily_demand=daily_demand,
                     daily_error=daily_error,

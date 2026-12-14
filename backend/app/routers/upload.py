@@ -7,7 +7,7 @@ from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
-from app.config import REPO_ROOT
+from app.data_paths import resolve_data_file
 from app.core.ingestion import get_quality_report, ingest_files, inspect_csv_payload
 from app.db.database import db_session
 from app.schemas.api_schemas import InspectUploadResponse, QualityReportResponse
@@ -77,10 +77,9 @@ async def upload_csvs(
 @router.post("/upload/sample", response_model=QualityReportResponse)
 def load_sample_dataset() -> QualityReportResponse:
     """Ingest the Phase 1 seeded 50-SKU synthetic dataset through the real validation pipeline."""
-    synth_dir = REPO_ROOT / "data" / "synthetic"
-    sales_path = synth_dir / "sales.csv"
-    inv_path = synth_dir / "inventory.csv"
-    prod_path = synth_dir / "products.csv"
+    sales_path = resolve_data_file("synthetic", "sales.csv")
+    inv_path = resolve_data_file("synthetic", "inventory.csv")
+    prod_path = resolve_data_file("synthetic", "products.csv")
 
     if not (sales_path.exists() and inv_path.exists() and prod_path.exists()):
         raise HTTPException(

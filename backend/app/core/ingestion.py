@@ -1092,20 +1092,21 @@ def query_product_detail(
         item["explanation_text"] = exp_text
         item["explanation_source"] = exp_source
 
-    # Weekday pattern (Mon..Sun avg daily units) for this SKU
-    wd_names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-    wd_vals: Dict[int, List[float]] = {i: [] for i in range(7)}
-    for d_obj, v in zip(dates, raw_vals):
-        wd_vals[d_obj.weekday()].append(float(v))
-    overall_avg = float(sum(raw_vals) / max(1, len(raw_vals))) if len(raw_vals) else 0.0
+    # Weekday pattern (Mon..Sun avg daily units) - suppress when under 14 days history (Honest data rule)
     weekday_pattern = []
-    for wd_idx in range(7):
-        pts = wd_vals[wd_idx]
-        avg_u = (sum(pts) / len(pts)) if pts else 0.0
-        vs_pct = round(((avg_u - overall_avg) / overall_avg) * 100.0, 1) if overall_avg > 0 else 0.0
-        weekday_pattern.append(
-            {"day": wd_names[wd_idx], "avg_units": round(avg_u, 2), "vs_avg_pct": vs_pct}
-        )
+    if len(dates) >= 14:
+        wd_names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+        wd_vals: Dict[int, List[float]] = {i: [] for i in range(7)}
+        for d_obj, v in zip(dates, raw_vals):
+            wd_vals[d_obj.weekday()].append(float(v))
+        overall_avg = float(sum(raw_vals) / max(1, len(raw_vals))) if len(raw_vals) else 0.0
+        for wd_idx in range(7):
+            pts = wd_vals[wd_idx]
+            avg_u = (sum(pts) / len(pts)) if pts else 0.0
+            vs_pct = round(((avg_u - overall_avg) / overall_avg) * 100.0, 1) if overall_avg > 0 else 0.0
+            weekday_pattern.append(
+                {"day": wd_names[wd_idx], "avg_units": round(avg_u, 2), "vs_avg_pct": vs_pct}
+            )
 
     return {
         "item": item,

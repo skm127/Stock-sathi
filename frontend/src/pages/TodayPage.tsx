@@ -408,7 +408,9 @@ export function TodayPage({
                 .map((e) =>
                   e.days_to_expiry !== null
                     ? `${e.product_name} (${e.days_to_expiry}d left, ${e.at_risk_units} pcs)`
-                    : `${e.product_name} (${e.days_of_cover}d / ${e.shelf_life_days}d shelf)`
+                    : `${e.product_name} (${
+                        e.days_of_cover >= 900 ? "No recent sales" : `${e.days_of_cover}d`
+                      } / ${e.shelf_life_days}d shelf)`
                 )
                 .join(" · ")}
             </span>
@@ -786,7 +788,9 @@ export function TodayPage({
                             {formatINR(item.order_cost)}
                           </span>
                         ) : (
-                          <span className="text-[#A0A6B4]">No order needed</span>
+                          <span className="text-[#A0A6B4]">
+                            {item.forecast_allowed ? "No order needed" : "Need ≥14d history"}
+                          </span>
                         )}
                       </div>
                       <SpeakButton text={item.explanation_text} lang={lang} />
@@ -862,9 +866,11 @@ export function TodayPage({
                             {item.current_stock !== null ? formatNumber(item.current_stock, 0) : "—"}
                           </span>
                           <span className="mb-1 block text-[11px] text-[#A0A6B4]">
-                            {item.days_of_cover !== null
-                              ? `${formatNumber(item.days_of_cover, 1)}d cover`
-                              : "—"}
+                            {item.days_of_cover === null
+                              ? "—"
+                              : item.days_of_cover >= 900
+                                ? "No recent sales"
+                                : `${formatNumber(item.days_of_cover, 1)}d cover`}
                           </span>
                           <StockGauge
                             daysOfCover={item.days_of_cover}

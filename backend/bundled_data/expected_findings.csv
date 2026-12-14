@@ -1,0 +1,55 @@
+scope,target_id,expected_status,expected_forecast_allowed,expected_confidence,expected_trend,expected_seasonality,expected_anomaly_date,expected_stockout_flag,expected_incomplete_flag,realized_last_28_units,realized_prev_28_units,realized_trend_pct,realized_days_since_last_sale,notes
+product,P001,Critical,true,high,stable,weekend_festival,,false,,196,195,0.51,0,Weekend & festival spikes; low stock triggers Critical
+product,P002,Healthy,true,high,stable,weekend_festival,,false,,310,373,-16.89,0,Weekend & festival spikes; well-stocked
+product,P003,Reorder,true,high,stable,weekend_festival,,false,,185,244,-24.18,0,Weekend & festival spikes; at reorder point
+product,P004,Healthy,true,high,stable,weekend_festival,,false,,216,285,-24.21,0,Weekend & festival spikes; healthy cover
+product,P005,Reorder,true,high,stable,weekend_festival,,false,,122,161,-24.22,0,Weekend & festival spikes; reorder needed
+product,P006,Healthy,true,high,stable,summer,,false,,84,81,3.7,0,"Peaks May-Jun, low in Dec winter"
+product,P007,Healthy,true,high,stable,summer,,false,,44,47,-6.38,0,"Summer peak, low winter baseline"
+product,P008,Healthy,true,high,stable,summer,,false,,89,108,-17.59,0,"Summer chilled drink, winter trough"
+product,P009,Critical,true,high,stable,winter,,false,,242,216,12.04,0,Winter surge (~8-9/day in Dec); critical stock
+product,P010,Reorder,true,high,stable,winter,,false,,225,187,20.32,0,Winter surge (~7/day in Dec); reorder needed
+product,P011,Healthy,true,high,stable,winter,,false,,236,212,11.32,0,"Winter rise, well stocked"
+product,P012,Reorder,true,high,trend_up,none,,false,,314,217,44.7,0,Sustained rising demand (> +30% in last 28d)
+product,P013,Critical,true,high,trend_up,none,,false,,277,185,49.73,0,Rising demand; critical shortage
+product,P014,Healthy,true,high,trend_up,none,,false,,256,155,65.16,0,Rising demand; healthy buffer
+product,P015,Healthy,true,high,trend_down,none,,false,,95,164,-42.07,1,Declining demand (< -30% in last 28d)
+product,P016,Slow,true,high,trend_down,none,,false,,40,82,-51.22,0,Declining demand leaves >90d cover -> Slow
+product,P017,Healthy,true,high,trend_down,none,,false,,94,164,-42.68,1,Declining demand; healthy current cover
+product,P018,Healthy,true,high,stable,none,2026-11-24,false,,212,139,52.52,0,Single 75-unit bulk catering spike on 2026-11-24; must not inflate d
+product,P019,Reorder,true,high,stable,none,2026-11-18,false,,172,113,52.21,0,Single 58-unit bulk spike on 2026-11-18; reorder based on ~4/day
+product,P020,Critical,true,high,stable,none,,true,,109,259,-57.92,15,Fast seller (~9/day) with 15-day zero run (2026-11-30..12-14) & 0 stock -> possible stockout
+product,P021,Dead,true,high,stable,none,,false,,0,0,0.0,138,No sales in 135 days; high cash tied up
+product,P022,Dead,true,high,stable,none,,false,,0,0,0.0,115,No sales in 115 days; dead stock
+product,P023,Dead,true,high,stable,none,,false,,0,0,0.0,102,No sales in 102 days; dead stock
+product,P024,Slow,true,high,stable,none,,false,,0,6,-100.0,48,No sales in 48 days -> Slow (30-day rule)
+product,P025,Slow,true,high,stable,none,,false,,16,2,700.0,2,Sells intermittently (~0.35/day) with 180 units (>90d cover) -> Slow
+product,P026,Slow,true,high,stable,none,,false,,16,12,33.33,3,Cover > 90 days -> Slow
+product,P027,Critical,true,high,stable,none,,false,,371,363,2.2,0,"Matches PRD worked-example scale (d~12, L=5, stock=40, pack=24)"
+product,P028,Critical,true,high,stable,none,,false,,277,300,-7.67,0,Fast mover in Critical stockout risk
+product,P029,Critical,true,high,stable,none,,false,,167,175,-4.57,0,Critical laundry staple
+product,P030,Reorder,true,high,stable,none,,false,,469,452,3.76,0,"Cover ~5.2d >= L=4, stock below reorder point"
+product,P031,Reorder,true,high,stable,none,,false,,248,269,-7.81,0,"Cover ~5.1d >= L=4, below reorder threshold"
+product,P032,Reorder,true,high,stable,none,,false,,145,142,2.11,0,Reorder status
+product,P033,Reorder,true,high,stable,none,,false,,186,161,15.53,0,Exercises on_order_qty=12 deduction in order formula
+product,P034,Healthy,true,medium,stable,none,,false,,41,23,78.26,0,"Intermittent spare part; Croston candidate, healthy cover (~50d)"
+product,P035,Reorder,true,medium,stable,none,,false,,28,43,-34.88,1,"Intermittent household item; cover ~9d >= 5, below reorder level 14"
+product,P036,Healthy,true,medium,stable,none,,false,,12,5,140.0,5,Intermittent baking SKU; healthy cover (~46d)
+product,P037,Healthy,true,high,stable,none,,false,,307,283,8.48,0,Healthy staple; includes return & rejected-date test row
+product,P038,Healthy,true,high,stable,none,,false,,181,178,1.69,0,Healthy; includes return & bad-qty test row
+product,P039,Healthy,true,high,stable,none,,false,,197,190,3.68,0,Healthy; includes return & blank-date test row
+product,P040,Healthy,true,high,stable,none,,false,,153,149,2.68,0,Healthy; includes return test row
+product,P041,Healthy,true,high,stable,none,,false,,110,114,-3.51,0,Healthy; carries one sales_value mismatch row
+product,P042,Healthy,true,high,stable,none,,false,,128,130,-1.54,0,Healthy; carries one sales_value mismatch row
+product,P043,Healthy,true,high,stable,none,,false,,112,103,8.74,0,Healthy; carries one sales_value mismatch row
+product,P044,Healthy,true,high,stable,none,,false,,265,240,10.42,0,Healthy steady biscuit
+product,P045,Healthy,true,high,stable,none,,false,,121,124,-2.42,0,Healthy steady condiment
+product,P046,Insufficient Data,false,none,stable,none,,false,under_14_days,31,0,0.0,0,10 days of history (<14d) -> NO forecast (not enough data per Prompt Rule 3)
+product,P047,Healthy,true,low,stable,none,,false,14_to_59_days_low_confidence,119,6,1883.33,0,30 days of history (14-59d) -> moving average marked low confidence
+product,P048,Forecast Only,true,high,stable,none,,false,blank_stock,131,128,2.34,0,"Blank current_stock -> forecast runs, no shortage claim"
+product,P049,Critical,true,high,stable,none,,false,blank_lead_time_assumed_7,98,103,-4.85,0,Blank lead_time_days -> assumes 7 days; cover ~4d < 7 -> Critical
+product,P050,Needs Stock Count,true,high,stable,none,,false,negative_stock,170,171,-0.58,0,Negative current_stock=-3 -> flagged for physical stock count
+unknown_product,P999,Flagged Unknown,false,none,,,,false,unknown_product,9,0,0.0,4,3 sales rows for P999 absent from products/inventory
+ingestion_sales,sales.csv,loaded,,,,,,,read=26877;accepted=26865;flagged=9;rejected=3;raw_value=21130416.00;loaded_value=21130040.00;rejected_value=376.00;returns=4,26877,26865,21130416.0,21130040.0,Strict row & rupee accounting for sales.csv
+ingestion_inventory,inventory.csv,loaded,,,,,,,read=51;accepted=47;flagged=3;rejected=1,51,47,3,1,"3 flagged (P048 blank stock, P049 blank L, P050 stock=-3); 1 rejected (P998 unit_cost='oops')"
+ingestion_products,products.csv,loaded,,,,,,,read=52;accepted=50;flagged=1;rejected=1,52,50,1,1,1 flagged duplicate P001; 1 rejected P997 missing category

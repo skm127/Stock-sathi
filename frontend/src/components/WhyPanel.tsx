@@ -77,7 +77,12 @@ export function WhyPanel({
             <span>2. {t.daysLeft} vs {t.deliveryDays}</span>
           </div>
           <span className="block text-lg font-bold text-[#F4F5F7] tabular">
-            {item.days_of_cover !== null ? `${formatNumber(item.days_of_cover, 1)}d` : "—"} vs {l}d
+            {item.days_of_cover === null
+              ? "—"
+              : item.days_of_cover >= 900
+                ? "No recent sales"
+                : `${formatNumber(item.days_of_cover, 1)}d`}{" "}
+            vs {l}d
           </span>
           <StockGauge
             daysOfCover={item.days_of_cover}
@@ -94,7 +99,9 @@ export function WhyPanel({
           <span className="mt-1.5 block text-lg font-bold text-[#5EEAD4] tabular">
             {boxes > 0
               ? `${boxes} ${t.boxes} (${item.recommended_order_qty} pcs)`
-              : "No Order Needed"}
+              : item.forecast_allowed
+                ? "No Order Needed"
+                : "Need ≥14d history"}
           </span>
           <span className="text-[11px] text-[#A0A6B4] tabular">
             {item.order_cost > 0 ? `Est. Spend: ${formatINR(item.order_cost)}` : `Pack size ×${item.pack_size}`}

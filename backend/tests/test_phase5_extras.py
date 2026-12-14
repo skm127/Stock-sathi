@@ -342,4 +342,36 @@ def test_expiry_pauses_reorders_and_surfaces_clearance(client_and_db) -> None:
     assert any("Taaza Milk" in name for name in disp["paused_expiring_items"])
 
 
+def test_regression_expiry_false_positives_and_weekday_insufficient_data(
+    client_and_db, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, _ = client_and_db
+    assert client.post("/upload/sample").status_code == 200
+
+    # P021 (720d shelf life, zero daily demand sentinel 999) must not trigger false expiry alert;
+    # any idle zero-demand item flagged must genuinely be short-shelf-life perishable (<=180d) or explicitly expiring
+    pw = client.get("/price-watch").json()
+    exp_pids = {e["product_id"]: e for e in pw["expiry_alerts"]}
+    assert "P021" not in exp_pids
+    assert all(
+        e["days_of_cover"] < 900.0
+        or e["days_to_expiry"] is not None
+        or (e["shelf_life_days"] is not None and e["shelf_life_days"] <= 180)
+        for e in pw["expiry_alerts"]
+    )
+
+    # P046 (<14d history) must withhold weekday_pattern so no misleading peak day renders
+    p046 = client.get("/products/P046?days=30").json()
+    assert p046["item"]["forecast_allowed"] is False
+    assert p046["weekday_pattern"] == []
+
+    # Vercel serverless filesystem requires writable /tmp SQLite fallback
+    from app.config import Settings
+
+    monkeypatch.setenv("VERCEL", "1")
+    vercel_settings = Settings()
+    assert vercel_settings.stocksaathi_db_path == "/tmp/stocksaathi.db"
+
+
+
 

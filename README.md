@@ -89,6 +89,20 @@ Open `http://localhost:5173`, configure your store name & state on `/login`, and
 
 `.github/workflows/deploy.yml` runs backend `pytest -v` and deploys the Vite frontend bundle (`frontend/dist`) to GitHub Pages (`https://skm127.github.io/Stock-sathi/`). Because GitHub Pages hosts static frontend assets only, pair it with a running FastAPI backend URL via `VITE_API_BASE_URL` or run `uvicorn app.main:app --port 8000` locally.
 
+### 7. Vercel Deployment (Vercel Services — Beta)
+
+`vercel.json` configures [Vercel Services (Beta)](https://vercel.com/docs/services) to deploy both `frontend` (`frontend/`) and FastAPI `backend` (`backend/`, entrypoint `main:app`) together under one domain with `/api/(.*)` routed to the Python backend.
+
+```bash
+npm i -g vercel
+vercel login
+vercel link
+vercel --prod
+```
+
+- **Database on Vercel Functions:** When running on Vercel (`VERCEL=1`), SQLite automatically falls back to ephemeral `/tmp/stocksaathi.db` because the function bundle filesystem is read-only. For durable multi-instance persistence in production, attach a Vercel Marketplace database (such as Neon Postgres or Turso SQLite).
+- **Large ML dependencies:** New Vercel projects support up to **5 GB** bundles by default (`VERCEL_SUPPORT_LARGE_FUNCTIONS=1` can be added via `vercel env add VERCEL_SUPPORT_LARGE_FUNCTIONS` for existing projects if Python ML libraries exceed 500 MB).
+
 ---
 
 ## Key Business Assumptions

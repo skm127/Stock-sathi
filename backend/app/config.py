@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 from typing import List
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -15,7 +16,13 @@ REPO_ROOT = BACKEND_DIR.parent
 class Settings(BaseSettings):
     """Runtime settings for StockSaathi."""
 
-    stocksaathi_db_path: str = str(BACKEND_DIR / "stocksaathi.db")
+    stocksaathi_db_path: str = Field(
+        default_factory=lambda: (
+            "/tmp/stocksaathi.db"
+            if os.environ.get("VERCEL")
+            else str(BACKEND_DIR / "stocksaathi.db")
+        )
+    )
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,https://skm127.github.io"
 
     # Optional LLM config (Phase 3 explainer)

@@ -62,8 +62,8 @@ export function MySalesPage({ lang = "en" }: { lang?: AppLang }) {
   const [evUplift, setEvUplift] = React.useState("30");
   const [savingEv, setSavingEv] = React.useState(false);
 
-  const loadData = React.useCallback(async () => {
-    setLoading(true);
+  const loadData = React.useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const [s, ev] = await Promise.all([
@@ -85,8 +85,12 @@ export function MySalesPage({ lang = "en" }: { lang?: AppLang }) {
   }, [lang]);
 
   React.useEffect(() => {
-    loadData();
+    loadData(false);
   }, [loadData]);
+
+  useAutoSync(() => {
+    void loadData(true);
+  });
 
   const handleAddEvent = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -642,7 +646,7 @@ export function SlowStockPage() {
                         </span>
                       ) : (
                         <span className="text-[#FBBF24]">
-                          {ea.days_of_cover}d cover / {ea.shelf_life_days}d shelf
+                          {ea.days_of_cover >= 900 ? "No recent sales" : `${ea.days_of_cover}d cover`} / {ea.shelf_life_days}d shelf
                         </span>
                       )}
                     </td>
@@ -753,8 +757,8 @@ export function DuesPage() {
   const [dueDate, setDueDate] = React.useState("2026-12-18");
   const [notes, setNotes] = React.useState("");
 
-  const loadDues = React.useCallback(() => {
-    setLoading(true);
+  const loadDues = React.useCallback((silent = false) => {
+    if (!silent) setLoading(true);
     api
       .getDues()
       .then(setDues)
@@ -763,8 +767,10 @@ export function DuesPage() {
   }, []);
 
   React.useEffect(() => {
-    loadDues();
+    loadDues(false);
   }, [loadDues]);
+
+  useAutoSync(() => loadDues(true));
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();

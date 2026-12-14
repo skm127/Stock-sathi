@@ -14,7 +14,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from app.config import REPO_ROOT
+from app.data_paths import resolve_data_file
 from app.core.ingestion import query_actions
 from app.db.database import get_active_dataset_id
 
@@ -98,7 +98,7 @@ DEFAULT_SNAPSHOT: Dict[str, Any] = {
 
 def load_saved_price_snapshot() -> Dict[str, Any]:
     """Load the saved dated price snapshot JSON (never calls live external feeds)."""
-    snap_path: Path = REPO_ROOT / "data" / "market" / "price_snapshot_2026_12_13.json"
+    snap_path: Path = resolve_data_file("market", "price_snapshot_2026_12_13.json")
     if snap_path.exists():
         try:
             return json.loads(snap_path.read_text(encoding="utf-8"))
@@ -278,16 +278,27 @@ def compute_price_watch(conn: sqlite3.Connection) -> Optional[Dict[str, Any]]:
                 days_to_exp = None
 
         explicit_expiry_urgent = days_to_exp is not None and days_to_exp <= 30 and cur_stock_val > 0
-        cover_over_shelf = (
+        # Only flag shelf-life risk on real active velocity (avoid false 999d cover sentinel alerts on long-life dead stock)
+        active_cover_over_shelf = (
             shelf_life is not None
+            and shelf_life <= 365
+            and daily_d > 0.05
             and days_of_cover is not None
-            and cur_stock_val > 0
+            and float(days_of_cover) < 999.0
             and float(days_of_cover) > shelf_life * 0.75
+            and cur_stock_val > 0
+        )
+        perishable_idle_risk = (
+            shelf_life is not None
+            and shelf_life <= 180
+            and cur_stock_val > 0
+            and it.get("days_since_last_sale") is not None
+            and int(it["days_since_last_sale"]) >= int(shelf_life * 0.5)
         )
 
-        if explicit_expiry_urgent or cover_over_shelf:
+        if explicit_expiry_urgent or active_cover_over_shelf or perishable_idle_risk:
             over_shelf = (days_to_exp is not None and days_to_exp <= 10) or (
-                shelf_life is not None and days_of_cover is not None and float(days_of_cover) > shelf_life
+                shelf_life is not None and days_of_cover is not None and float(days_of_cover) < 999.0 and float(days_of_cover) > shelf_life
             )
             is_expiry_risk = True
             expiry_risk_count += 1
@@ -297,6 +308,8 @@ def compute_price_watch(conn: sqlite3.Connection) -> Optional[Dict[str, Any]]:
             if days_to_exp is not None and days_to_exp <= 0:
                 at_risk_units = int(round(cur_stock_val))
             elif at_risk_units == 0 and days_to_exp is not None and days_to_exp <= 14:
+                at_risk_units = int(round(cur_stock_val))
+            elif at_risk_units == 0 and perishable_idle_risk:
                 at_risk_units = int(round(cur_stock_val))
             at_risk_cost = round(at_risk_units * max(0.0, unit_cost), 2)
             base_sp = selling_price if selling_price > 0 else unit_cost * 1.15
@@ -311,8 +324,13 @@ def compute_price_watch(conn: sqlite3.Connection) -> Optional[Dict[str, Any]]:
                     f"Batch {exp_label}: ~{at_risk_units} units (Rs {at_risk_cost:,.0f}) at risk. "
                     f"Paused new orders; clear now at Rs {rescue_price:g}."
                 )
+            elif perishable_idle_risk:
+                buy_hint = (
+                    f"Perishable {shelf_life}d shelf life with {it.get('days_since_last_sale')}d idle "
+                    f"(~{at_risk_units} pcs, Rs {at_risk_cost:,.0f}). Clear at Rs {rescue_price:g}."
+                )
             else:
-                severity_txt = "exceeds" if (shelf_life and days_of_cover and float(days_of_cover) > shelf_life) else "nears"
+                severity_txt = "exceeds" if over_shelf else "nears"
                 buy_hint = (
                     f"Expiry risk: ~{round(float(days_of_cover or 0))}d cover {severity_txt} {shelf_life}d shelf life "
                     f"(~{at_risk_units} units, Rs {at_risk_cost:,.0f}). Clear at Rs {rescue_price:g}."

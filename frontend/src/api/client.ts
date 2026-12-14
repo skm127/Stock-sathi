@@ -29,13 +29,17 @@ export function notifyStoreUpdated(): void {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const isLocalHost =
+    typeof window !== "undefined" &&
+    (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+  const offlineMsg = isLocalHost
+    ? "Cannot connect to StockSaathi backend on http://127.0.0.1:8000. Start uvicorn in backend/ and try again."
+    : `Cannot reach StockSaathi API (${API_BASE}). Verify the backend service is deployed and running.`;
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, init);
   } catch {
-    throw new Error(
-      "Cannot connect to StockSaathi backend on http://127.0.0.1:8000. Start uvicorn in backend/ and try again."
-    );
+    throw new Error(offlineMsg);
   }
   if (!res.ok) {
     let detail = `Request failed (${res.status})`;
@@ -45,8 +49,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       const text = await res.text();
       if (res.status >= 500 && (!text || text.includes("ECONNREFUSED"))) {
-        detail =
-          "Backend API is unreachable on http://127.0.0.1:8000. Start uvicorn in backend/ and click Try again.";
+        detail = offlineMsg;
       } else if (text) {
         detail = text;
       }
